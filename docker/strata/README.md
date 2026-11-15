@@ -94,7 +94,9 @@ Merge the entries into `config.yaml` only once the download has finished: an ent
 started earlier runs the same setup into the same folder. Suffixes `:off`, `:low`,
 `:medium`, `:high` and `:max` choose reasoning effort (the template's default is high).
 
-## Groot 280B A16B
+## Groot 280B A16B (removed)
+
+Removed on 2026-11-15; the entry and run configs (`groot-280b-{64k,128k}-run-config.json`) stay as the record.
 
 `groot-280b.yaml` serves GrootTeam's UD-Q4_K_XL (`GrootTeam/Groot-280B-A16B-261023-GGUF`: nine
 shards, 356 GB, with `dspark-*-BF16.gguf` and `mmproj-*-BF16.gguf` in the folder above them), a

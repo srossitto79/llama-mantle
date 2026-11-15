@@ -1,3 +1,8 @@
+# Removed from this installation on 2026-11-15. Its files and the strata-groot280 volume are gone;
+# this file and groot-280b-{64k,128k}-run-config.json stay as the record. To restore it, download
+# GrootTeam/Groot-280B-A16B-261023-GGUF UD-Q4_K_XL into gguf_models, rebuild the pack and engine as
+# docker/strata/README.md describes and copy the run configs to /data/install in the volume.
+#
 # Merge these entries under models: in config.yaml. Paths are Docker host paths.
 # Groot-280B-A16B (GrootTeam UD-Q4_K_XL, a 192-expert prune of DeepSeek V4.1 Flash) on Strata's
 # DeepSeek engine. Setup pins DeepSeek's own files, so the strata-groot280 volume holds a hand-made

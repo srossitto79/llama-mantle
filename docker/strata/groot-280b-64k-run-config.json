@@ -1,0 +1,27 @@
+{
+  "exe": "/data/install/engine-dsv41/0.1.59-linux-x86_64-cuda-cuda13/strata-dsv41",
+  "cwd": "/opt/strata/terminal",
+  "tokenizer": "/data/packs/groot-280b/tokenizer",
+  "args": [
+    "--pack",
+    "/data/packs/groot-280b",
+    "--max-context",
+    "65536",
+    "--eos",
+    "1",
+    "--vision",
+    "on",
+    "--dspark",
+    "auto",
+    "--reserve-mib",
+    "2048"
+  ],
+  "model_name": "groot-280b-a16b",
+  "arch": "deepseek41",
+  "log": "/data/install/strata-groot-280b-64k.log",
+  "lib_dirs": [
+    "/data/install/engine-dsv41/0.1.59-linux-x86_64-cuda-cuda13"
+  ],
+  "port": 8080,
+  "engine_ready_s": 3600
+}
