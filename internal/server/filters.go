@@ -111,6 +111,44 @@ func CreateFormFilterMiddleware(cfg config.Config) chain.Middleware {
 	}
 }
 
+// CreateQueryFilterMiddleware returns middleware that applies the UseModelName
+// rewrite to the "model" query parameter of model-dispatched GET requests, such
+// as /v1/audio/voices?model=<id>. Without it the upstream receives the
+// llama-swap model id, which servers that host several models (audio.cpp)
+// do not recognise.
+//
+// Requests other than GET, or without a "model" query parameter, pass through
+// untouched. The original request context is kept so routing and metrics
+// still identify the configured model.
+func CreateQueryFilterMiddleware(cfg config.Config) chain.Middleware {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.Method != http.MethodGet {
+				next.ServeHTTP(w, r)
+				return
+			}
+			query := r.URL.Query()
+			requested := query.Get("model")
+			if requested == "" {
+				next.ServeHTTP(w, r)
+				return
+			}
+
+			useModelName, _, ok := resolveFilters(cfg, requested)
+			if !ok || useModelName == "" {
+				next.ServeHTTP(w, r)
+				return
+			}
+
+			query.Set("model", useModelName)
+			updated := r.Clone(r.Context())
+			updated.URL.RawQuery = query.Encode()
+			updated.RequestURI = ""
+			next.ServeHTTP(w, updated)
+		})
+	}
+}
+
 // resolveFilters returns the filter settings for a requested model. UseModelName
 // only applies to local models; peers carry filters but no name rewrite.
 func resolveFilters(cfg config.Config, requested string) (useModelName string, filters config.Filters, ok bool) {

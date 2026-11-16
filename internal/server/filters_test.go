@@ -150,3 +150,42 @@ func TestServer_FormFilterMiddleware(t *testing.T) {
 		t.Errorf("request context = %+v, want original whisper model", gotContext)
 	}
 }
+
+func TestServer_QueryFilterMiddleware(t *testing.T) {
+	cfg := config.Config{Models: map[string]config.ModelConfig{
+		"kokoro-station": {UseModelName: "kokoro"},
+		"plain":          {},
+	}}
+
+	cases := []struct {
+		name, method, target, wantQuery string
+	}{
+		{"rewrites model", http.MethodGet, "/v1/audio/voices?model=kokoro-station&x=1", "model=kokoro&x=1"},
+		{"no useModelName", http.MethodGet, "/v1/audio/voices?model=plain", "model=plain"},
+		{"unknown model", http.MethodGet, "/v1/audio/voices?model=other", "model=other"},
+		{"no model param", http.MethodGet, "/v1/audio/voices", ""},
+		{"not GET", http.MethodPost, "/v1/audio/voices?model=kokoro-station", "model=kokoro-station"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			r := httptest.NewRequest(tc.method, tc.target, nil)
+			ctx := shared.ReqContextData{Model: "kokoro-station", ModelID: "kokoro-station"}
+			r = r.WithContext(shared.SetContext(r.Context(), ctx))
+
+			var gotQuery string
+			var gotContext shared.ReqContextData
+			final := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				gotQuery = r.URL.RawQuery
+				gotContext, _ = shared.ReadContext(r.Context())
+			})
+			CreateQueryFilterMiddleware(cfg)(final).ServeHTTP(httptest.NewRecorder(), r)
+
+			if gotQuery != tc.wantQuery {
+				t.Errorf("query = %q, want %q", gotQuery, tc.wantQuery)
+			}
+			if gotContext.Model != "kokoro-station" {
+				t.Errorf("request context = %+v, want original model", gotContext)
+			}
+		})
+	}
+}

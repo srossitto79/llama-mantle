@@ -1,0 +1,350 @@
+{
+  "lazy_load": true,
+  "max_loaded_models": 1,
+  "models": [
+    {
+      "id": "kokoro",
+      "family": "kokoro_tts",
+      "path": "/models/Kokoro-82M-GGUF/kokoro-82m-q8_0.gguf",
+      "task": "tts",
+      "mode": "offline",
+      "voice_presets": {
+        "af_alloy": {
+          "voice_id": "af_alloy"
+        },
+        "af_aoede": {
+          "voice_id": "af_aoede"
+        },
+        "af_bella": {
+          "voice_id": "af_bella"
+        },
+        "af_heart": {
+          "voice_id": "af_heart"
+        },
+        "af_jessica": {
+          "voice_id": "af_jessica"
+        },
+        "af_kore": {
+          "voice_id": "af_kore"
+        },
+        "af_nicole": {
+          "voice_id": "af_nicole"
+        },
+        "af_nova": {
+          "voice_id": "af_nova"
+        },
+        "af_river": {
+          "voice_id": "af_river"
+        },
+        "af_sarah": {
+          "voice_id": "af_sarah"
+        },
+        "af_sky": {
+          "voice_id": "af_sky"
+        },
+        "am_adam": {
+          "voice_id": "am_adam"
+        },
+        "am_echo": {
+          "voice_id": "am_echo"
+        },
+        "am_eric": {
+          "voice_id": "am_eric"
+        },
+        "am_fenrir": {
+          "voice_id": "am_fenrir"
+        },
+        "am_liam": {
+          "voice_id": "am_liam"
+        },
+        "am_michael": {
+          "voice_id": "am_michael"
+        },
+        "am_onyx": {
+          "voice_id": "am_onyx"
+        },
+        "am_puck": {
+          "voice_id": "am_puck"
+        },
+        "am_santa": {
+          "voice_id": "am_santa"
+        },
+        "bf_alice": {
+          "voice_id": "bf_alice"
+        },
+        "bf_emma": {
+          "voice_id": "bf_emma"
+        },
+        "bf_isabella": {
+          "voice_id": "bf_isabella"
+        },
+        "bf_lily": {
+          "voice_id": "bf_lily"
+        },
+        "bm_daniel": {
+          "voice_id": "bm_daniel"
+        },
+        "bm_fable": {
+          "voice_id": "bm_fable"
+        },
+        "bm_george": {
+          "voice_id": "bm_george"
+        },
+        "bm_lewis": {
+          "voice_id": "bm_lewis"
+        },
+        "ef_dora": {
+          "voice_id": "ef_dora"
+        },
+        "em_alex": {
+          "voice_id": "em_alex"
+        },
+        "em_santa": {
+          "voice_id": "em_santa"
+        },
+        "ff_siwis": {
+          "voice_id": "ff_siwis"
+        },
+        "hf_alpha": {
+          "voice_id": "hf_alpha"
+        },
+        "hf_beta": {
+          "voice_id": "hf_beta"
+        },
+        "hm_omega": {
+          "voice_id": "hm_omega"
+        },
+        "hm_psi": {
+          "voice_id": "hm_psi"
+        },
+        "if_sara": {
+          "voice_id": "if_sara"
+        },
+        "im_nicola": {
+          "voice_id": "im_nicola"
+        },
+        "jf_alpha": {
+          "voice_id": "jf_alpha"
+        },
+        "jf_gongitsune": {
+          "voice_id": "jf_gongitsune"
+        },
+        "jf_nezumi": {
+          "voice_id": "jf_nezumi"
+        },
+        "jf_tebukuro": {
+          "voice_id": "jf_tebukuro"
+        },
+        "jm_kumo": {
+          "voice_id": "jm_kumo"
+        },
+        "pf_dora": {
+          "voice_id": "pf_dora"
+        },
+        "pm_alex": {
+          "voice_id": "pm_alex"
+        },
+        "pm_santa": {
+          "voice_id": "pm_santa"
+        },
+        "zf_xiaobei": {
+          "voice_id": "zf_xiaobei"
+        },
+        "zf_xiaoni": {
+          "voice_id": "zf_xiaoni"
+        },
+        "zf_xiaoxiao": {
+          "voice_id": "zf_xiaoxiao"
+        },
+        "zf_xiaoyi": {
+          "voice_id": "zf_xiaoyi"
+        },
+        "zm_yunjian": {
+          "voice_id": "zm_yunjian"
+        },
+        "zm_yunxi": {
+          "voice_id": "zm_yunxi"
+        },
+        "zm_yunxia": {
+          "voice_id": "zm_yunxia"
+        },
+        "zm_yunyang": {
+          "voice_id": "zm_yunyang"
+        }
+      },
+      "default_voice_preset": "af_heart"
+    },
+    {
+      "id": "kokoro-multilingual",
+      "family": "kokoro_tts",
+      "path": "/models/Kokoro-82M-GGUF/kokoro-82m-multilingual-q8_0.gguf",
+      "task": "tts",
+      "mode": "offline",
+      "voice_presets": {
+        "af_alloy": {
+          "voice_id": "af_alloy"
+        },
+        "af_aoede": {
+          "voice_id": "af_aoede"
+        },
+        "af_bella": {
+          "voice_id": "af_bella"
+        },
+        "af_heart": {
+          "voice_id": "af_heart"
+        },
+        "af_jessica": {
+          "voice_id": "af_jessica"
+        },
+        "af_kore": {
+          "voice_id": "af_kore"
+        },
+        "af_nicole": {
+          "voice_id": "af_nicole"
+        },
+        "af_nova": {
+          "voice_id": "af_nova"
+        },
+        "af_river": {
+          "voice_id": "af_river"
+        },
+        "af_sarah": {
+          "voice_id": "af_sarah"
+        },
+        "af_sky": {
+          "voice_id": "af_sky"
+        },
+        "am_adam": {
+          "voice_id": "am_adam"
+        },
+        "am_echo": {
+          "voice_id": "am_echo"
+        },
+        "am_eric": {
+          "voice_id": "am_eric"
+        },
+        "am_fenrir": {
+          "voice_id": "am_fenrir"
+        },
+        "am_liam": {
+          "voice_id": "am_liam"
+        },
+        "am_michael": {
+          "voice_id": "am_michael"
+        },
+        "am_onyx": {
+          "voice_id": "am_onyx"
+        },
+        "am_puck": {
+          "voice_id": "am_puck"
+        },
+        "am_santa": {
+          "voice_id": "am_santa"
+        },
+        "bf_alice": {
+          "voice_id": "bf_alice"
+        },
+        "bf_emma": {
+          "voice_id": "bf_emma"
+        },
+        "bf_isabella": {
+          "voice_id": "bf_isabella"
+        },
+        "bf_lily": {
+          "voice_id": "bf_lily"
+        },
+        "bm_daniel": {
+          "voice_id": "bm_daniel"
+        },
+        "bm_fable": {
+          "voice_id": "bm_fable"
+        },
+        "bm_george": {
+          "voice_id": "bm_george"
+        },
+        "bm_lewis": {
+          "voice_id": "bm_lewis"
+        },
+        "ef_dora": {
+          "voice_id": "ef_dora"
+        },
+        "em_alex": {
+          "voice_id": "em_alex"
+        },
+        "em_santa": {
+          "voice_id": "em_santa"
+        },
+        "ff_siwis": {
+          "voice_id": "ff_siwis"
+        },
+        "hf_alpha": {
+          "voice_id": "hf_alpha"
+        },
+        "hf_beta": {
+          "voice_id": "hf_beta"
+        },
+        "hm_omega": {
+          "voice_id": "hm_omega"
+        },
+        "hm_psi": {
+          "voice_id": "hm_psi"
+        },
+        "if_sara": {
+          "voice_id": "if_sara"
+        },
+        "im_nicola": {
+          "voice_id": "im_nicola"
+        },
+        "jf_alpha": {
+          "voice_id": "jf_alpha"
+        },
+        "jf_gongitsune": {
+          "voice_id": "jf_gongitsune"
+        },
+        "jf_nezumi": {
+          "voice_id": "jf_nezumi"
+        },
+        "jf_tebukuro": {
+          "voice_id": "jf_tebukuro"
+        },
+        "jm_kumo": {
+          "voice_id": "jm_kumo"
+        },
+        "pf_dora": {
+          "voice_id": "pf_dora"
+        },
+        "pm_alex": {
+          "voice_id": "pm_alex"
+        },
+        "pm_santa": {
+          "voice_id": "pm_santa"
+        },
+        "zf_xiaobei": {
+          "voice_id": "zf_xiaobei"
+        },
+        "zf_xiaoni": {
+          "voice_id": "zf_xiaoni"
+        },
+        "zf_xiaoxiao": {
+          "voice_id": "zf_xiaoxiao"
+        },
+        "zf_xiaoyi": {
+          "voice_id": "zf_xiaoyi"
+        },
+        "zm_yunjian": {
+          "voice_id": "zm_yunjian"
+        },
+        "zm_yunxi": {
+          "voice_id": "zm_yunxi"
+        },
+        "zm_yunxia": {
+          "voice_id": "zm_yunxia"
+        },
+        "zm_yunyang": {
+          "voice_id": "zm_yunyang"
+        }
+      },
+      "default_voice_preset": "if_sara"
+    }
+  ]
+}

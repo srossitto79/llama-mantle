@@ -28,3 +28,24 @@ file-backed Studio database configured by `config.example.yaml`. Preserve that v
 
 See [Getting started with Llama Studio](../docs/llama-studio-getting-started.md) for
 first-run workflows, LAN safety, storage and recovery, and the release-testing checklist.
+
+## Audio sibling images
+
+Speech and music servers are not llama.cpp forks, so they are neither built into the
+unified image nor placed in `/backends`. llama-swap starts them as sibling containers
+through the Docker socket, like the Strata entries.
+
+| Image | Build | Serves |
+|---|---|---|
+| `audiocpp:cuda13` | `docker build -t audiocpp:cuda13 docker/audiocpp` | [audio.cpp](https://github.com/0xShug0/audio.cpp): `/v1/audio/speech`, `/v1/audio/transcriptions` |
+| `yue2-cpp:cuda` | `docker build -t yue2-cpp:cuda docker/yue2` | [yue2.cpp](https://github.com/ServeurpersoCom/yue2.cpp): song generation, reached through `/upstream/<model>/` |
+
+- `docker/audiocpp/server.json` lists the audio.cpp models. A llama-swap entry selects one
+  with `useModelName`, which must match a `models[].id` there. Rebuild the image after
+  editing it.
+- The audio.cpp base image is pinned by digest and the yue2.cpp source by commit. Bump
+  `AUDIOCPP_IMAGE` or `YUE2_REF` to upgrade.
+- `GET /v1/audio/voices` on audio.cpp does not list voices packed inside a GGUF. Pass
+  Kokoro voice ids (`af_heart`, `if_sara`, ...) directly.
+- Weights in GGUF from `audio-cpp/audio.cpp-gguf` and `Serveurperso/YuE2-GGUF` on
+  Hugging Face. Several, YuE2 included, are licensed for non-commercial use only.
