@@ -26,15 +26,14 @@ The GGUF folder is mounted read-only at `/models`. The first start prepares the 
 and MTP layer in the `strata-data` volume; a volume from the older 0.1.x image is
 migrated in place (nothing downloaded again). Later starts serve in about a minute.
 
-Strata decodes greedily when a request sets no sampling, and its reasoning-loop guard
-is off by default. After the first start, seed Qwen's thinking-mode sampling and
+Strata applies the model card's sampling when a request sets none (since 0.2.23), but its
+reasoning-loop recovery is off by default. After the first start, seed
 `reasoning_loop_recovery: "recover"` into the saved run config:
 
 ```bash
 bash docker/strata/seed-run-config.sh
 ```
 
-Requests that set their own sampling (for example `temperature: 0`) still win.
 Strata rewrites the run config when its settings change (for example `GPU`); run the
 script again after that.
 

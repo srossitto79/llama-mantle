@@ -1,9 +1,9 @@
 #!/bin/bash
 set -euo pipefail
-# Strata decodes greedily when neither the request nor the run config sets
-# sampling, and its reasoning-loop guard is off by default. Seed Qwen's
-# thinking-mode sampling and "recover" loop handling into the run config in
-# strata-data, keeping any value already there. Strata rewrites the run config
+# Strata's reasoning-loop recovery is off by default. Seed "recover" into the
+# run config in strata-data, keeping any value already there. Sampling is not
+# seeded: since 0.2.23 the server applies the model card's own sampling per
+# mode, and a `sampling` block here would replace it with thinking-mode values. Strata rewrites the run config
 # when its settings change (e.g. GPU), so run this again after that.
 # Needs no GPU and can run while Strata is stopped.
 docker run --rm -i -v strata-data:/data \
@@ -18,17 +18,6 @@ if not configs:
 for path in configs:
     config = json.loads(path.read_text())
     seeded = []
-    if not isinstance(config.get("sampling"), dict):
-        config["sampling"] = {
-            "temperature": 1.0,
-            "top_p": 0.95,
-            "top_k": 20,
-            "min_p": 0.0,
-            "presence_penalty": 0.0,
-            "frequency_penalty": 0.0,
-            "repetition_penalty": 1.0,
-        }
-        seeded.append("sampling")
     # Low-bit quants repeat whole reasoning passages more often; "recover"
     # continues with the low-effort instruction once a loop is detected.
     if not config.get("reasoning_loop_recovery"):
