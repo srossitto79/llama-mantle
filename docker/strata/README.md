@@ -1,7 +1,7 @@
 # Strata on demand
 
 Swift 1.5 Flash Next IQ3_XXS, 128K context, INT8 KV, CPU vision, GPU 0, from the
-upstream image `ghcr.io/niko1221/strata:0.2.9-cuda13` (nothing is built locally).
+upstream image `ghcr.io/niko1221/strata:0.2.23-cuda13` (nothing is built locally).
 llama-swap starts `strata-swift` when selected and stops it on unload or idle expiry.
 Its OpenAI API stays on the Compose network; no host port is published.
 
@@ -131,8 +131,9 @@ read from disk for every token, so keep it on the WSL ext4 disk) and `Hy4-Flash-
 
 ## Updating
 
-Change the image tag in the entry (and `seed-run-config.sh`'s default), then
-`docker pull` it. The volume keeps the pack, preset and run config. A new engine can
+Every live entry uses the same image tag (`0.2.23-cuda13`); keep only that image and move all
+entries together. Change the tag in each entry (and `seed-run-config.sh`'s default), then
+`docker pull` it and remove the old image. Engines in the volumes update separately (`strata update`). The volume keeps the pack, preset and run config. A new engine can
 make an old tuning result less useful; upstream suggests one start with
 `-e TUNE=quick -e RETUNE=1`. See upstream `docs/DOCKER.md` for every setting.
 
