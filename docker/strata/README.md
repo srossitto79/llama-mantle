@@ -31,7 +31,7 @@ reasoning-loop recovery is off by default. After the first start, seed
 `reasoning_loop_recovery: "recover"` into the saved run config:
 
 ```bash
-bash docker/strata/seed-run-config.sh
+bash docker/strata/seed-run-config.sh [volume ...]   # default strata-data; add strata-hy4-flash after its first start
 ```
 
 Strata rewrites the run config when its settings change (for example `GPU`); run the

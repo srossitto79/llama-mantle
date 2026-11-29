@@ -6,7 +6,10 @@ set -euo pipefail
 # mode, and a `sampling` block here would replace it with thinking-mode values. Strata rewrites the run config
 # when its settings change (e.g. GPU), so run this again after that.
 # Needs no GPU and can run while Strata is stopped.
-docker run --rm -i -v strata-data:/data \
+# Usage: seed-run-config.sh [volume ...]   (default: strata-data; also strata-hy4-flash after its first start)
+for volume in "${@:-strata-data}"; do
+echo "== $volume"
+docker run --rm -i -v "$volume":/data \
     --entrypoint /opt/strata/terminal/python/bin/python3 \
     "${STRATA_IMAGE:-ghcr.io/niko1221/strata:0.2.23-cuda13}" - <<'PYEOF'
 import json
@@ -31,3 +34,4 @@ for path in configs:
     temporary.replace(path)
     print(f"{path.name}: seeded {', '.join(seeded)}")
 PYEOF
+done
