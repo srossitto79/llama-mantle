@@ -115,6 +115,20 @@ Decode on the 3090 with 128 GB of RAM: 6 tok/s on the first request, 13.7 tok/s 
 reserve (1 GB of VRAM left free) a 22K-token answer at 128K hit the CUDA "unknown error" DeepSeek had
 (`moe_down`, then every request failing); the reserve is 2048 since.
 
+## Hy4-Flash SQ-96
+
+`hy4-flash.yaml` serves Strata's own build of Tencent Hy4-Flash (220B-A12B) from
+`strata-engine/Hy4-Flash-Strata` on Hugging Face. The AngelSlim GGUFs are a different path (an engine
+built from a checkout) and are not used here. Files in `~/gguf_models/strata-hy4-flash`, each checked
+against its pinned SHA-256: `Hy4-Flash-SQ-96.strata` (89.6 GB), `Hy4-Flash-Engram-Q8.strata` (67.6 GB,
+read from disk for every token, so keep it on the WSL ext4 disk) and `Hy4-Flash-Vision.strata`.
+
+- The family exists only in the 0.2.2x images; the entry uses `0.2.23-cuda13`.
+- The `strata-hy4-flash` volume holds the `strata-hy4` engine component (downloaded on the first
+  start, about 450 MB), the run config and the tokenizer.
+- SQ-96 (89 GB resident) fits the 3090 plus 110 GiB of RAM; SQ-128 (113 GB) is marginal.
+- Served model name `hy4-flash-sq-96`; suffixes `:off`, `:low`, `:medium` and `:high` choose reasoning effort.
+
 ## Updating
 
 Change the image tag in the entry (and `seed-run-config.sh`'s default), then
