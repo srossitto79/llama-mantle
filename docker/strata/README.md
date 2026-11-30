@@ -31,7 +31,7 @@ reasoning-loop recovery is off by default. After the first start, seed
 `reasoning_loop_recovery: "recover"` into the saved run config:
 
 ```bash
-bash docker/strata/seed-run-config.sh [volume ...]   # default strata-data; add strata-hy4-flash after its first start
+bash docker/strata/seed-run-config.sh [volume ...]   # default strata-data
 ```
 
 Strata rewrites the run config when its settings change (for example `GPU`); run the
@@ -116,17 +116,9 @@ reserve (1 GB of VRAM left free) a 22K-token answer at 128K hit the CUDA "unknow
 
 ## Hy4-Flash SQ-96
 
-`hy4-flash.yaml` serves Strata's own build of Tencent Hy4-Flash (220B-A12B) from
-`strata-engine/Hy4-Flash-Strata` on Hugging Face. The AngelSlim GGUFs are a different path (an engine
-built from a checkout) and are not used here. Files in `~/gguf_models/strata-hy4-flash`, each checked
-against its pinned SHA-256: `Hy4-Flash-SQ-96.strata` (89.6 GB), `Hy4-Flash-Engram-Q8.strata` (67.6 GB,
-read from disk for every token, so keep it on the WSL ext4 disk) and `Hy4-Flash-Vision.strata`.
-
-- The family exists only in the 0.2.2x images; the entry uses `0.2.23-cuda13`.
-- The `strata-hy4-flash` volume holds the `strata-hy4` engine component (downloaded on the first
-  start, about 450 MB), the run config and the tokenizer.
-- SQ-96 (89 GB resident) fits the 3090 plus 110 GiB of RAM; SQ-128 (113 GB) is marginal.
-- Served model name `hy4-flash-sq-96`; suffixes `:off`, `:low`, `:medium` and `:high` choose reasoning effort.
+Removed 2026-11-30 after a partial qwen-hard run, stopped before it finished; it did not perform well.
+Files, volume and entry are gone. It came from `strata-engine/Hy4-Flash-Strata` on Hugging Face and
+needs an image of 0.2.2x or newer.
 
 ## Updating
 
