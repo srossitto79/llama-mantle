@@ -39,7 +39,7 @@ func (h *Handler) registerIntelligenceRoutes(mux *http.ServeMux) {
 	}
 	for _, route := range []string{
 		"GET config", "GET results", "GET run/status", "GET run/stream",
-		"POST run", "POST run/stop", "GET runs", "GET runs/{id}", "DELETE runs/{id}", "POST runs/aggregate",
+		"POST run", "POST run/carry", "POST run/stop", "GET runs", "GET runs/{id}", "DELETE runs/{id}", "POST runs/aggregate",
 		// {kind} is forwarded as-is; the companion is the source of truth on which
 		// kinds it will actually fetch (see its FETCHABLE_KINDS), so this proxy does
 		// not keep its own copy of that list to fall out of sync with.

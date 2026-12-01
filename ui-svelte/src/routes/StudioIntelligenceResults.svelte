@@ -348,9 +348,11 @@
     aggregating = true; error = ""; aggregateNote = "";
     try {
       const result = await aggregateIntelligenceRuns(removeSources);
-      aggregateNote = `${result.files.length} files` + (removeSources ? `, ${result.archived.length} runs archived, ${result.kept.length} kept` : "");
       selected = [];
       await refresh();
+      aggregateNote = removeSources
+        ? `${result.files.length} files written. ${result.archived.length} runs archived, ${result.kept.length} kept.`
+        : `${result.files.length} files written. ${runs.filter(r => !r.aggregated).length} source runs kept.`;
     } catch (e) { error = String(e); }
     finally { aggregating = false; }
   }
@@ -428,6 +430,7 @@
               <input type="checkbox" class="accent-primary" bind:group={selected} value={run.run_id} onchange={() => void compare()} />
               <span class="tabular-nums">{new Date(run.started_at * 1000).toLocaleString()}</span>
               <span class="font-medium">{run.params.profile}</span>
+              {#if run.aggregated}<Badge variant="outline">aggregated</Badge>{/if}
               <Badge variant={STATE_VARIANT[run.state] ?? "outline"}>{run.state}</Badge>
               <span title="Thinking effort"><Tag class="font-mono text-[0.6875rem]">{runEffort(run)}</Tag></span>
               <span class="text-muted-foreground min-w-0 flex-1 basis-48 truncate" title={runModelNames(run)}>{runModelNames(run)}</span>

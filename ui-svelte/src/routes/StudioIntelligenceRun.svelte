@@ -57,7 +57,7 @@ function suiteLabel(kind: string): string {
   let timeout = $state(cachedForm?.timeout ?? 5400);
   let maxTokens = $state(cachedForm?.maxTokens ?? 65536);
   let reasoningEffort = $state(cachedForm?.reasoningEffort ?? "");
-  let resume = $state(cachedForm?.resume ?? false);
+  let resume = $state(cachedForm?.resume ?? true);
   let retryFailed = $state(cachedForm?.retryFailed ?? false);
   let retryUnsupported = $state(cachedForm?.retryUnsupported ?? false);
   let allTests = $state(cachedForm?.allTests ?? true);
@@ -145,6 +145,30 @@ function suiteLabel(kind: string): string {
     } catch (e) { if (!disposed) error = String(e); }
     finally { refreshing = false; }
   }
+  function runBody() {
+    return {
+      models: selected, profile, items: testsToRun, temperature: useCustomTemperature ? temperature : false,
+      reasoning_effort: reasoningEffort, timeout, max_tokens: maxTokens, only_missing: resume,
+      retry_failed: retryFailed, retry_unsupported: retryFailed && retryUnsupported, stream: true,
+    };
+  }
+
+  // How much of this run is already answered, by the same rule the run applies. Debounced;
+  // an older request never overwrites a newer one.
+  let carry = $state("");
+  $effect(() => {
+    const body = runBody();
+    if (!resume || retryFailed || !selected.length || (testsToRun !== undefined && testsToRun.length === 0)) { carry = ""; return; }
+    let stale = false;
+    const handle = setTimeout(async () => {
+      try {
+        const result = await intelligenceRequest<{ answered: number; total: number }>("run/carry", body);
+        if (!stale) carry = `${result.answered} of ${result.total} already answered`;
+      } catch { if (!stale) carry = ""; }
+    }, 400);
+    return () => { stale = true; clearTimeout(handle); };
+  });
+
   async function action(path: string, body: unknown = {}) {
     busy = true; error = "";
     try {
@@ -254,14 +278,17 @@ function suiteLabel(kind: string): string {
                 {#snippet control({ id })}<Input {id} type="number" min="1" class="h-8" bind:value={maxTokens} />{/snippet}
               </Field.Root>
             </div>
-            <label class="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" class="accent-primary" bind:checked={resume} />Reuse matching answers from the latest results</label>
+            <label class="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" class="accent-primary" bind:checked={resume} />Reuse matching answers from all results</label>
             <label class="mt-2 flex items-center gap-2 text-sm"><input type="checkbox" class="accent-primary" bind:checked={retryFailed} />Retry failed items</label>
             {#if retryFailed}
               <label class="mt-2 ml-6 flex items-center gap-2 text-sm"><input type="checkbox" class="accent-primary" bind:checked={retryUnsupported} />Also retry unsupported items</label>
             {/if}
           </details>
         </fieldset>
-        <Button size="sm" disabled={blocked || !selected.length || (testsToRun !== undefined && testsToRun.length === 0) || !(timeout > 0) || !(maxTokens > 0)} onclick={() => action("run", { models: selected, profile, items: testsToRun, temperature: useCustomTemperature ? temperature : false, reasoning_effort: reasoningEffort, timeout, max_tokens: maxTokens, only_missing: resume, retry_failed: retryFailed, retry_unsupported: retryFailed && retryUnsupported, stream: true })}>Start run</Button>
+        <div class="flex flex-wrap items-center gap-3">
+          <Button size="sm" disabled={blocked || !selected.length || (testsToRun !== undefined && testsToRun.length === 0) || !(timeout > 0) || !(maxTokens > 0)} onclick={() => action("run", runBody())}>Start run</Button>
+          {#if carry}<span class="text-muted-foreground text-sm tabular-nums">{carry}</span>{/if}
+        </div>
       {/if}
     </div>
   </Card.Root>

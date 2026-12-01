@@ -14,6 +14,8 @@ export interface IntelligenceConfig {
 export interface IntelligenceRun {
   run_id: string;
   state: string;
+  /** Folded from several saved runs by Aggregate. */
+  aggregated?: boolean;
   started_at: number;
   suite_sha256?: string;
   params: { profile: string; models: string[] };
@@ -137,6 +139,7 @@ export async function deleteIntelligenceRun(runID: string): Promise<void> {
 
 export interface IntelligenceAggregateResult {
   files: { name: string; runs: number; models: number; items: number }[];
+  seeded: number;
   archived: string[];
   kept: { run_id: string; why: string }[];
 }
