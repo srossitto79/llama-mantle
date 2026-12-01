@@ -16,9 +16,10 @@
   import { CategoricalAssignment, OUTCOME } from "$lib/intelligenceColors";
   import { isDarkMode } from "../stores/theme";
   import { answeredSets, configKey, resolveModels, runEffort, splitForeignResults, type ForeignResult, type Coverage, type DuplicateMode, type ResolvedModel } from "$lib/intelligenceMetrics";
+  import { Checkbox } from "$lib/components/ui/checkbox/index.js";
   import { NativeSelect } from "$lib/components/ui/native-select/index.js";
   import Tag from "../components/Tag.svelte";
-  import { deleteIntelligenceRun, intelligenceRequest, intelligenceURL, loadHumanScores, needsHumanScore, saveHumanScore, type HumanScores, type IntelligenceItem, type IntelligenceRun, type IntelligenceResult } from "$lib/intelligenceApi";
+  import { aggregateIntelligenceRuns, deleteIntelligenceRun, intelligenceRequest, intelligenceURL, loadHumanScores, needsHumanScore, saveHumanScore, type HumanScores, type IntelligenceItem, type IntelligenceRun, type IntelligenceResult } from "$lib/intelligenceApi";
 
   let runs = $state<IntelligenceRun[]>([]);
   let selected = $state<string[]>([]);
@@ -30,6 +31,9 @@
   let error = $state("");
   let busy = $state(false);
   let deletingID = $state("");
+  let aggregating = $state(false);
+  let removeSources = $state(false);
+  let aggregateNote = $state("");
   let humanScores = $state<HumanScores>({});
   let savingScore = $state("");
   let duplicateMode = $state<DuplicateMode>("latest");
@@ -339,6 +343,17 @@
     } catch (e) { error = String(e); }
     finally { deletingID = ""; }
   }
+  async function aggregateRuns() {
+    if (removeSources && !window.confirm("Move the source runs to the archive after aggregating?")) return;
+    aggregating = true; error = ""; aggregateNote = "";
+    try {
+      const result = await aggregateIntelligenceRuns(removeSources);
+      aggregateNote = `${result.files.length} files` + (removeSources ? `, ${result.archived.length} runs archived, ${result.kept.length} kept` : "");
+      selected = [];
+      await refresh();
+    } catch (e) { error = String(e); }
+    finally { aggregating = false; }
+  }
   onMount(() => { void refresh(); });
   import * as Page from "$lib/components/ui/page/index.js";
 </script>
@@ -384,7 +399,12 @@
   <Card.Root class="gap-0 py-0">
     <div class="bg-(--panel-header-bg) flex flex-wrap items-center gap-3 border-b px-4 py-2.5">
       <h2 class="text-heading">Runs</h2>
-      <div class="ml-auto flex w-full flex-wrap gap-2 sm:w-auto">
+      <div class="ml-auto flex w-full flex-wrap items-center gap-2 sm:w-auto">
+        <label class="text-muted-foreground flex items-center gap-1.5 text-xs">
+          <Checkbox bind:checked={removeSources} aria-label="Remove source runs" /> Remove source runs
+        </label>
+        <Button variant="outline" size="sm" disabled={aggregating || busy} onclick={aggregateRuns}>{aggregating ? "Aggregating…" : "Aggregate"}</Button>
+        {#if aggregateNote}<span class="text-muted-foreground text-xs">{aggregateNote}</span>{/if}
         {#if runEfforts.length > 1}
           <NativeSelect class="w-full sm:w-40" aria-label="Effort" bind:value={effortFilter}>
             <option value="">All efforts</option>

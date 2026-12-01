@@ -135,6 +135,17 @@ export async function deleteIntelligenceRun(runID: string): Promise<void> {
   if (!response.ok) throw new Error(value.error || `HTTP ${response.status}`);
 }
 
+export interface IntelligenceAggregateResult {
+  files: { name: string; runs: number; models: number; items: number }[];
+  archived: string[];
+  kept: { run_id: string; why: string }[];
+}
+
+/** Folds the saved runs into one file per profile and effort; `removeSources` archives the folded ones. */
+export async function aggregateIntelligenceRuns(removeSources: boolean): Promise<IntelligenceAggregateResult> {
+  return intelligenceRequest<IntelligenceAggregateResult>("runs/aggregate", { remove_sources: removeSources });
+}
+
 /** The runner never scores a rubric item; an operator does, through /human-scores. */
 export function needsHumanScore(item: IntelligenceItem): boolean {
   return Boolean(item.needs_human ?? item.grade?.needs_human);
