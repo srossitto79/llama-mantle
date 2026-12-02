@@ -17,7 +17,7 @@ The companion image includes Python/Pillow, Node and the Jest harness, Go, Rust,
 
 The `iron-tensor` and `iron-tensor-v1` profiles are offered only when all of their required external tasks have been prepared. Built-in profiles remain available on a fresh installation.
 
-`iron-tensor` is the default gate for 27B-and-up models: 50 items picked from measured results where those models disagree, about half code. `iron-tensor-v1` is the previous gate, kept so earlier scores stay comparable. The `candidates` profile holds 94 judge-free trap items (logic, agent discipline, translation, exact computation) that are not yet calibrated. After rebuilding the image with `docker compose build intelligence`, recreate the container with `docker compose up -d --force-recreate intelligence`.
+`iron-tensor` is the default gate for 27B-and-up models: 45 items picked from measured results where those models disagree, about half code. `iron-tensor-v1` is the previous gate, kept so earlier scores stay comparable. The `candidates` profile holds 94 judge-free trap items (logic, agent discipline, translation, exact computation) that are not yet calibrated. After rebuilding the image with `docker compose build intelligence`, recreate the container with `docker compose up -d --force-recreate intelligence`.
 
 ## Run Mantle outside Docker
 
