@@ -1,23 +1,23 @@
 # Merge this entry under models: in config.yaml. Paths are Docker host paths.
-swift-1.5-qwen3.8-flash-next-strata-station-128k:
-  name: "Swift 1.5 Flash Next Strata 128K"
-  description: "IQ3_XXS with MTP, INT8 KV and CPU vision"
+swift-1.5-qwen3.8-flash-next-iq3s-strata-station-128k:
+  name: "Swift 1.5 Flash Next IQ3_S Strata 128K"
+  description: "IQ3_S with MTP, INT8 KV and CPU vision"
   cmd: >-
-    docker run --rm --name strata-swift
+    docker run --rm --name strata-swift-iq3s
     --gpus all --ulimit memlock=-1:-1 --shm-size 2g --network llama-mantle_default
     -v strata-data:/data
-    -v /home/sross/gguf_models/ukisai_Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF:/models:ro
-    -e FAMILY=swift -e MODEL=IQ3_XXS -e MODEL_PATH=/models
+    -v /home/sross/gguf_models/ukisai_Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF-IQ3_S:/models:ro
+    -e FAMILY=swift -e MODEL=IQ3_S -e MODEL_PATH=/models
     -e CONTEXT=131072 -e VISION=cpu -e KV=int8 -e GPU=0 -e PORT=8080
     -e API_KEY
     ghcr.io/niko1221/strata:0.2.23-cuda13
-  cmdStop: docker stop -t 120 strata-swift
+  cmdStop: docker stop -t 120 strata-swift-iq3s
   env:
     - "API_KEY=${env.STRATA_API_KEY}"
   apiKey: ${env.STRATA_API_KEY}
-  proxy: http://strata-swift:8080
+  proxy: http://strata-swift-iq3s:8080
   checkEndpoint: /health
-  useModelName: swift-1.5-iq3_xxs
+  useModelName: swift-1.5-iq3_s
   filters:
     setParamsByID:
       "${MODEL_ID}:off":
@@ -28,3 +28,5 @@ swift-1.5-qwen3.8-flash-next-strata-station-128k:
         reasoning_effort: medium
       "${MODEL_ID}:high":
         reasoning_effort: high
+  reasoningLoopGuard:
+    continuation: vllm

@@ -153,8 +153,8 @@ python3 docker/inferssd/race.py \
 # Stop InferSSD, then select the Strata model through Mantle.
 python3 docker/inferssd/race.py \
   --url http://127.0.0.1:9292/v1 \
-  --model swift-1.5-qwen3.8-flash-next-strata-station-128k \
-  --label strata-swift --quant 'Swift GSQ-RCO IQ3_XXS, MTP enabled' \
+  --model swift-1.5-qwen3.8-flash-next-iq3s-strata-station-128k \
+  --label strata-swift --quant 'Swift GSQ-RCO IQ3_S, MTP enabled' \
   --prompt-file docker/inferssd/prompt.txt --output build/inferssd-race.jsonl
 ```
 

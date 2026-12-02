@@ -1,8 +1,8 @@
 # Strata on demand
 
-Swift 1.5 Flash Next IQ3_XXS, 128K context, INT8 KV, CPU vision, GPU 0, from the
+Swift 1.5 Flash Next IQ3_S, 128K context, INT8 KV, CPU vision, GPU 0, from the
 upstream image `ghcr.io/niko1221/strata:0.2.23-cuda13` (nothing is built locally).
-llama-swap starts `strata-swift` when selected and stops it on unload or idle expiry.
+llama-swap starts `strata-swift-iq3s` when selected and stops it on unload or idle expiry.
 Its OpenAI API stays on the Compose network; no host port is published.
 
 ## API key
@@ -42,12 +42,12 @@ script again after that.
 Merge `model.yaml` under `models:` in the live `config.yaml` (already done on this
 installation). For another host, adjust the bind source and Compose network.
 
-Select `swift-1.5-qwen3.8-flash-next-strata-station-128k` in llama-swap or your
+Select `swift-1.5-qwen3.8-flash-next-iq3s-strata-station-128k` in llama-swap or your
 OpenAI client. Suffixes `:off`, `:low`, `:medium` and `:high` choose reasoning effort.
 
 ```bash
-docker logs -f strata-swift
-docker exec -it strata-swift strata monitor
+docker logs -f strata-swift-iq3s
+docker exec -it strata-swift-iq3s strata monitor
 curl http://localhost:9292/running
 ```
 
