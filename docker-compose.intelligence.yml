@@ -14,11 +14,23 @@ services:
     environment:
       MMI_MODEL_BASE_URL: http://llama-swap:8080/v1
       MMI_MODEL_API_KEY: ${MMI_MODEL_API_KEY:-}
+      # Model-written code is tested in throwaway containers from this image, never in this
+      # container (which holds the Docker socket, the results and the item answers).
+      MMI_SANDBOX_IMAGE: measure-model-intelligence-sandbox:local
     volumes:
       - intelligence-data:/data
       - intelligence-benchmarks:/app/benchmarks
       - /var/run/docker.sock:/var/run/docker.sock
     restart: unless-stopped
+
+  # Build-only: the toolchain image test runs use (the Dockerfile's "sandbox" stage).
+  # `docker compose build intelligence-sandbox`; never started.
+  intelligence-sandbox:
+    image: measure-model-intelligence-sandbox:local
+    build:
+      context: ${MMI_SOURCE_DIR:-../Measure Model Intelligence}
+      target: sandbox
+    profiles: ["build-only"]
 
 volumes:
   intelligence-data:
