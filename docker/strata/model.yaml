@@ -10,7 +10,7 @@ swift-1.5-qwen3.8-flash-next-iq3s-strata-station-128k:
     -e FAMILY=swift -e MODEL=IQ3_S -e MODEL_PATH=/models
     -e CONTEXT=131072 -e VISION=cpu -e KV=int8 -e GPU=0 -e PORT=8080
     -e API_KEY
-    ghcr.io/niko1221/strata:0.2.23-cuda13
+    strata:0.2.26-cuda13
   cmdStop: docker stop -t 120 strata-swift-iq3s
   env:
     - "API_KEY=${env.STRATA_API_KEY}"

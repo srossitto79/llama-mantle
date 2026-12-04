@@ -1,7 +1,7 @@
 # Strata on demand
 
 Swift 1.5 Flash Next IQ3_S, 128K context, INT8 KV, CPU vision, GPU 0, from the
-upstream image `ghcr.io/niko1221/strata:0.2.23-cuda13` (nothing is built locally).
+image `strata:0.2.26-cuda13`, built locally by `build-image.sh` (see Qwen4-35B-A3B below).
 llama-swap starts `strata-swift-iq3s` when selected and stops it on unload or idle expiry.
 Its OpenAI API stays on the Compose network; no host port is published.
 
@@ -54,9 +54,11 @@ curl http://localhost:9292/running
 ## Qwen4-35B-A3B
 
 `qwen4.yaml` serves Unsloth's UD-Q4_K_XL (`unsloth/Qwen4-35B-A3B-GGUF`, revision 85a51187) on Strata 0.2.26's
-`strata-q4-lite` engine, 128K context, INT8 KV, MTP and pictures, at about 230 tok/s decode on the 3090.
-Suffixes `:off`, `:low`, `:medium`, `:high` and `:xhigh` choose reasoning effort; Strata itself maps
-`medium` to `high`, as Qwen4's template has no medium.
+`strata-q4-lite` engine, INT8 KV, MTP and pictures, in two entries: 128K context (about 230 tok/s decode on
+the 3090) and 256K (about 205 tok/s at short context, 149 tok/s with 227K tokens in context). Both keep 32K of
+KV in VRAM and use 23 GB of it. Each has its own volume (`strata-qwen4`, `strata-qwen4-256k`), since the pack
+and run config follow the context; they share the model folder. Suffixes `:off`, `:low`, `:medium`, `:high`
+and `:xhigh` choose reasoning effort; Strata itself maps `medium` to `high`, as Qwen4's template has no medium.
 
 **Image.** Upstream publishes no image for 0.2.25 or 0.2.26, and its image scripts never bundle the Qwen4
 engine. `build-image.sh` builds `strata:0.2.26-cuda13` locally from the release's signed engine packages
@@ -70,7 +72,7 @@ bash docker/strata/build-image.sh v0.2.26
 
 **Model folder.** It is mounted read-write: setup writes `trunk40.gguf` (24 GB), `expert-profile-40x256.bin`
 and the MTP runtime `mtp-rt/` beside the shards. It also needs `mmproj-BF16.gguf` from the same revision
-(setup will not download into a folder you name). The pack is in the `strata-qwen4` volume.
+(setup will not download into a folder you name). The pack is in each entry's volume.
 
 **MTP runtime.** In 0.2.26 setup refuses its own drafter steps in Docker (its tool check rejects the `-I`
 argument) and the start fails with exit code 6. Build `mtp-rt/` once by hand with the same three tools,
@@ -85,7 +87,8 @@ $P -I -B $T/mtp_rt.py --gguf $W/mtp-q8_0.gguf --out /models/mtp-rt && rm -rf $W
 ```
 
 The fetch is 1.7 GB. Do the first start by hand too (`docker run` with the entry's arguments, without
-`--rm`): preparing the trunk view and pack takes several minutes, longer than llama-swap waits.
+`--rm`): preparing the trunk view and pack takes several minutes, longer than llama-swap waits. A second
+entry on the same folder reuses the trunk view and MTP runtime and is ready in about 80 s.
 
 ## DeepSeek V4.1 Flash
 
@@ -158,11 +161,14 @@ needs an image of 0.2.2x or newer.
 
 ## Updating
 
-Live entries use `0.2.23-cuda13` (Swift) and the locally built `strata:0.2.26-cuda13` (Qwen4); the
-aim is one image, so move Swift to the newer one once it is checked there. Change the tag in each entry (and `seed-run-config.sh`'s default), then
-`docker pull` it and remove the old image. Engines in the volumes update separately (`strata update`). The volume keeps the pack, preset and run config. A new engine can
-make an old tuning result less useful; upstream suggests one start with
-`-e TUNE=quick -e RETUNE=1`. See upstream `docs/DOCKER.md` for every setting.
+Every live entry (Swift IQ3_S, Flash-Next UD-Q4_K_XL, Qwen4) uses the same image,
+`strata:0.2.26-cuda13`; keep only that one and move all entries together. For a new release, build it
+with `build-image.sh <tag>` (or `docker pull` upstream's image once it bundles every engine the entries
+need), change the tag in each entry, `model.yaml`, `qwen4.yaml` and `seed-run-config.sh`, then remove the
+old image. The engines are inside the image: `strata update` in a container does not update them. The
+volumes keep the pack, preset and run config. A new engine can make an old tuning result less useful:
+start each entry once by hand with `-e TUNE=quick -e RETUNE=1`, then run `seed-run-config.sh` again if
+the run config was rewritten. See upstream `docs/DOCKER.md` for every setting.
 
 ## Swift 1.5 Flash Next Heretic V2 IQ4_XS-plus
 
