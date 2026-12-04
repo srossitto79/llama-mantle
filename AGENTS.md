@@ -57,7 +57,10 @@ fixes #123
   (inside Ubuntu); `stat` on them fails. Fix: `/mnt/f` stale ("No such device") -> remount it
   (`mount -t drvfs F: /mnt/f`); lazy-unmount only the dead entries; recreate the container so Docker
   mounts them fresh. A mount reused from before the restart can also break `/usr/bin/docker` in the
-  container ("Input/output error"). Starting a container before the sources are readable leaves empty folders.
+  container ("Input/output error"; Strata models then fail with `fork/exec /usr/bin/docker`). That entry
+  still answers `stat`, so recreating alone does not fix it: `findmnt -rn -o TARGET,SOURCE | grep
+  docker-desktop-bind-mounts` shows it on an old loop device (`/dev/loop0[/usr/bin/docker]` while
+  `/mnt/wsl/docker-desktop/cli-tools` is on another); lazy-unmount it as root, then recreate. Starting a container before the sources are readable leaves empty folders.
 - Strata DeepSeek engine follows the newest release, not the image tag; see the project memory on the
   CUDA "unknown error" fault before tuning DeepSeek.
 
