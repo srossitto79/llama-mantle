@@ -51,6 +51,42 @@ docker exec -it strata-swift-iq3s strata monitor
 curl http://localhost:9292/running
 ```
 
+## Qwen4-35B-A3B
+
+`qwen4.yaml` serves Unsloth's UD-Q4_K_XL (`unsloth/Qwen4-35B-A3B-GGUF`, revision 85a51187) on Strata 0.2.26's
+`strata-q4-lite` engine, 128K context, INT8 KV, MTP and pictures, at about 230 tok/s decode on the 3090.
+Suffixes `:off`, `:low`, `:medium`, `:high` and `:xhigh` choose reasoning effort; Strata itself maps
+`medium` to `high`, as Qwen4's template has no medium.
+
+**Image.** Upstream publishes no image for 0.2.25 or 0.2.26, and its image scripts never bundle the Qwen4
+engine. `build-image.sh` builds `strata:0.2.26-cuda13` locally from the release's signed engine packages
+(the main engine and `q4_lite`, fetched by `fetch-shape-engine.py` with upstream's own checks) and upstream's
+`tools/docker/build.sh`. It also patches an upstream Dockerfile bug in the checkout: the verify stage misses
+`lib_notices.py` and `elf_check.py`. Run it in WSL from the repo root; packages stay in `~/strata-pkgs`.
+
+```bash
+bash docker/strata/build-image.sh v0.2.26
+```
+
+**Model folder.** It is mounted read-write: setup writes `trunk40.gguf` (24 GB), `expert-profile-40x256.bin`
+and the MTP runtime `mtp-rt/` beside the shards. It also needs `mmproj-BF16.gguf` from the same revision
+(setup will not download into a folder you name). The pack is in the `strata-qwen4` volume.
+
+**MTP runtime.** In 0.2.26 setup refuses its own drafter steps in Docker (its tool check rejects the `-I`
+argument) and the start fails with exit code 6. Build `mtp-rt/` once by hand with the same three tools,
+inside the image with the model folder at `/models`, then start normally:
+
+```bash
+P=/opt/strata/terminal/python/bin/python3 T=/opt/strata/terminal/tools W=/models/mtp-bf16
+$P -I -B $T/mtp_fetch.py fetch --out $W \
+  --repo https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/849378c8db0d4537b7c6731738147378729d8920/
+$P -I -B $T/mtp_pack.py --src $W --experts q8_0 --out $W/mtp-q8_0.gguf
+$P -I -B $T/mtp_rt.py --gguf $W/mtp-q8_0.gguf --out /models/mtp-rt && rm -rf $W
+```
+
+The fetch is 1.7 GB. Do the first start by hand too (`docker run` with the entry's arguments, without
+`--rm`): preparing the trunk view and pack takes several minutes, longer than llama-swap waits.
+
 ## DeepSeek V4.1 Flash
 
 Removed from this installation (files, volumes and entries); kept here as the record of how it was set up.
@@ -122,8 +158,8 @@ needs an image of 0.2.2x or newer.
 
 ## Updating
 
-Every live entry uses the same image tag (`0.2.23-cuda13`); keep only that image and move all
-entries together. Change the tag in each entry (and `seed-run-config.sh`'s default), then
+Live entries use `0.2.23-cuda13` (Swift) and the locally built `strata:0.2.26-cuda13` (Qwen4); the
+aim is one image, so move Swift to the newer one once it is checked there. Change the tag in each entry (and `seed-run-config.sh`'s default), then
 `docker pull` it and remove the old image. Engines in the volumes update separately (`strata update`). The volume keeps the pack, preset and run config. A new engine can
 make an old tuning result less useful; upstream suggests one start with
 `-e TUNE=quick -e RETUNE=1`. See upstream `docs/DOCKER.md` for every setting.
