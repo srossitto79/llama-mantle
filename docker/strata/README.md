@@ -118,8 +118,8 @@ Before writing, it checks every tensor:
 
 Unsloth's BF16 GGUF and Qwen's safetensors give the same patched Qwen4 pack (sha256 below).
 
-**When.** For a pack that uses the patch (the Qwen4 volumes since 2026-12-05), after every step that writes
-a new pack, with the entry stopped:
+**When.** For every pack above that needs it (all patched since 2026-12-05), after every step that writes a
+new pack, with the entry stopped:
 
 - the first start of a new entry or volume;
 - a Strata update, or a change of context or GPU, that makes setup prepare the pack again
@@ -146,7 +146,8 @@ patch_pack strata-data /home/sross/gguf_models/unsloth_Qwen3.8-Flash-Next-GGUF-U
   `bf16-originals.json`. `restore` puts the original back.
 - A new model needs its pack name, repo and revision in `SOURCES`, and any tensor the GGUF fuses in `FUSED`.
 
-Patched Qwen4 `dense.bin` sha256 on 0.2.26: `16c548bb…dddb0e` (original `4b32dbce…893f`).
+Patched `dense.bin` sha256 on 0.2.26: Qwen4 `16c548bb…dddb0e` (original `4b32dbce…893f`), Qwen3.8
+`e258c0bb…68f1`.
 
 **`STRATA_HC_Q8`.** On CUDA, with a GGUF that stores the hyper-connections as Q8_0 (the UD files), Strata
 reads them from a 0.34 GiB (Qwen4) or 0.63 GiB (Qwen3.8) Q8_0 copy in the verify step of decode; the engine
