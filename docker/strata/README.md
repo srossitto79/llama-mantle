@@ -90,6 +90,36 @@ The fetch is 1.7 GB. Do the first start by hand too (`docker run` with the entry
 `--rm`): preparing the trunk view and pack takes several minutes, longer than llama-swap waits. A second
 entry on the same folder reuses the trunk view and MTP runtime and is ready in about 80 s.
 
+**Original BF16 tensors.** The engine needs 302 small tensors in BF16 that Unsloth's GGUF stores as Q8_0: the
+hyper-connection projections (`hc_attn_*`, `hc_ffn_*`, `output_hc_*`) and the linear-attention `ssm_alpha`
+and `ssm_beta`. Setup widens the Q8_0 values to BF16, so the pack carries their quantization error
+(`conversions.json` marks them lossy). `qwen4-bf16-patch.py` downloads only those tensors from Qwen's official
+repo, at the revision Strata pins, using HTTP range requests: 660 MiB instead of the 70 GB repo. It then
+writes them over the widened copies in the pack's `dense.bin`. Run it in WSL from the repo root, once per
+volume, with the entry stopped:
+
+```bash
+M=/home/sross/gguf_models/unsloth_Qwen4-35B-A3B-GGUF-UD-Q4_K_XL
+for v in strata-qwen4 strata-qwen4-256k; do
+  docker run --rm -v $v:/data -v $M:/models -v "$PWD/docker/strata:/tool:ro" --entrypoint bash \
+    strata:0.2.26-cuda13 -c 'P="/opt/strata/terminal/python/bin/python3 -I /tool/qwen4-bf16-patch.py"
+      $P fetch && $P patch --write'
+done
+```
+
+- `fetch` keeps the tensors in `bf16-originals/` in the model folder and skips the ones already there.
+- `patch` without `--write` only checks. Before writing, it refuses if any tensor differs from the pack's
+  copy by more than Q8_0 rounding would explain.
+- The patched pack keeps the original as `dense.bin.q8bf16` and records the patch in `bf16-originals.json`.
+  `restore` puts the original back.
+- Setup rebuilds the pack when the Strata version or the context changes, which drops the patch. Run the
+  loop again afterwards.
+
+Patched `dense.bin` sha256 for 0.2.26: `16c548bb…dddb0e` (original `4b32dbce…893f`).
+
+On CUDA with a UD GGUF, decode reads the hyper-connections from a Q8_0 copy by default (`STRATA_HC_Q8`).
+`"env": {"STRATA_HC_Q8": "0"}` in the run config turns that off, so decode reads the BF16 tensors from the pack.
+
 ## DeepSeek V4.1 Flash
 
 Removed from this installation (files, volumes and entries); kept here as the record of how it was set up.
