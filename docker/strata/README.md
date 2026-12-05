@@ -90,35 +90,81 @@ The fetch is 1.7 GB. Do the first start by hand too (`docker run` with the entry
 `--rm`): preparing the trunk view and pack takes several minutes, longer than llama-swap waits. A second
 entry on the same folder reuses the trunk view and MTP runtime and is ready in about 80 s.
 
-**Original BF16 tensors.** The engine needs 302 small tensors in BF16 that Unsloth's GGUF stores as Q8_0: the
-hyper-connection projections (`hc_attn_*`, `hc_ffn_*`, `output_hc_*`) and the linear-attention `ssm_alpha`
-and `ssm_beta`. Setup widens the Q8_0 values to BF16, so the pack carries their quantization error
-(`conversions.json` marks them lossy). `qwen4-bf16-patch.py` downloads only those tensors from Qwen's official
-repo, at the revision Strata pins, using HTTP range requests: 660 MiB instead of the 70 GB repo. It then
-writes them over the widened copies in the pack's `dense.bin`. Run it in WSL from the repo root, once per
-volume, with the entry stopped:
+Both volumes hold a patched pack: Unsloth's Q8_0 tensors replaced by the original BF16 (see "BF16 patch for
+Unsloth UD packs" below). Patch again after setup prepares the pack again.
+
+## BF16 patch for Unsloth UD packs
+
+**Why.** Unsloth's UD quants store some small tensors as Q8_0 that Strata's engine needs in BF16. Setup
+(`--compat-bf16`) widens the Q8_0 values to BF16, so the pack carries their quantization error;
+`conversions.json` in the pack lists them as lossy. Checked on 2026-12-05: the widened tensors are byte for
+byte the GGUF's Q8_0 values, so setup downloads no BF16 originals.
+
+| Pack | Tensors widened from Q8_0 | Patch |
+|---|---|---|
+| Qwen4-35B-A3B UD-Q4_K_XL (`strata-qwen4`, `strata-qwen4-256k`) | 302: `hc_*` and `output_hc_*` hyper-connections, `ssm_alpha`, `ssm_beta` | yes |
+| Qwen3.8 Flash Next UD-Q4_K_XL (`strata-data`, pack `unsloth-ud-q4_k_xl`) | 195: `hc_*_down/up`, `output_hc_*`, `ple_value` | yes |
+| Swift 1.5 IQ3_S (`strata-data`, pack `swift-iq3_s`) | none: GSQ-RCO GGUFs carry them in BF16 | no |
+
+**Source.** `bf16-patch.py` takes the originals from the `BF16/` GGUF Unsloth publishes in the same repo, at
+the same revision as the quant (the revision Strata pins). It fetches only those tensors' byte ranges, 660
+MiB for Qwen4 instead of 112 GB, and writes them over the widened copies in `dense.bin`, at the same offsets.
+Before writing, it checks every tensor:
+
+- the quant in the model folder still has the bytes the pack was built from (`conversions.json`'s sha256);
+- every Q8_0 block scale of the quant equals `fp16(amax / 127)` of the BF16 block. A scale depends on the
+  exact largest value in its block, so only the tensor Unsloth quantized matches all of them;
+- the BF16 tensor is within Q8_0 rounding of the pack's copy (2% of its range).
+
+Unsloth's BF16 GGUF and Qwen's safetensors give the same patched Qwen4 pack (sha256 below).
+
+**When.** For a pack that uses the patch (the Qwen4 volumes since 2026-12-05), after every step that writes
+a new pack, with the entry stopped:
+
+- the first start of a new entry or volume;
+- a Strata update, or a change of context or GPU, that makes setup prepare the pack again
+  (`dense.bin` changes; the tool sees that and takes a fresh backup).
+
+Run it in WSL from the repo root, once per volume:
 
 ```bash
-M=/home/sross/gguf_models/unsloth_Qwen4-35B-A3B-GGUF-UD-Q4_K_XL
-for v in strata-qwen4 strata-qwen4-256k; do
-  docker run --rm -v $v:/data -v $M:/models -v "$PWD/docker/strata:/tool:ro" --entrypoint bash \
-    strata:0.2.26-cuda13 -c 'P="/opt/strata/terminal/python/bin/python3 -I /tool/qwen4-bf16-patch.py"
-      $P fetch && $P patch --write'
-done
+patch_pack() {  # volume, model folder, pack name
+  docker run --rm -v "$1":/data -v "$2":/models -v "$PWD/docker/strata:/tool:ro" --entrypoint bash \
+    strata:0.2.26-cuda13 -c "P='/opt/strata/terminal/python/bin/python3 -I /tool/bf16-patch.py \
+      --pack /data/Strata-data/packs/$3'; \$P fetch && \$P patch --write"
+}
+Q4=/home/sross/gguf_models/unsloth_Qwen4-35B-A3B-GGUF-UD-Q4_K_XL
+patch_pack strata-qwen4 $Q4 qwen4-35b-a3b-ud-q4_k_xl
+patch_pack strata-qwen4-256k $Q4 qwen4-35b-a3b-ud-q4_k_xl
+patch_pack strata-data /home/sross/gguf_models/unsloth_Qwen3.8-Flash-Next-GGUF-UD-Q4_K_XL unsloth-ud-q4_k_xl
 ```
 
-- `fetch` keeps the tensors in `bf16-originals/` in the model folder and skips the ones already there.
-- `patch` without `--write` only checks. Before writing, it refuses if any tensor differs from the pack's
-  copy by more than Q8_0 rounding would explain.
-- The patched pack keeps the original as `dense.bin.q8bf16` and records the patch in `bf16-originals.json`.
-  `restore` puts the original back.
-- Setup rebuilds the pack when the Strata version or the context changes, which drops the patch. Run the
-  loop again afterwards.
+- `fetch` keeps the tensors in `bf16-originals/` in the model folder (mounted read-write for this) and skips
+  the ones already there.
+- `patch` without `--write` only checks.
+- The patched pack keeps the original as `dense.bin.q8bf16` and records the patch in
+  `bf16-originals.json`. `restore` puts the original back.
+- A new model needs its pack name, repo and revision in `SOURCES`, and any tensor the GGUF fuses in `FUSED`.
 
-Patched `dense.bin` sha256 for 0.2.26: `16c548bb…dddb0e` (original `4b32dbce…893f`).
+Patched Qwen4 `dense.bin` sha256 on 0.2.26: `16c548bb…dddb0e` (original `4b32dbce…893f`).
 
-On CUDA with a UD GGUF, decode reads the hyper-connections from a Q8_0 copy by default (`STRATA_HC_Q8`).
-`"env": {"STRATA_HC_Q8": "0"}` in the run config turns that off, so decode reads the BF16 tensors from the pack.
+**`STRATA_HC_Q8`.** On CUDA, with a GGUF that stores the hyper-connections as Q8_0 (the UD files), Strata
+reads them from a 0.34 GiB (Qwen4) or 0.63 GiB (Qwen3.8) Q8_0 copy in the verify step of decode; the engine
+log prints `STRATA_HC_Q8=1: ... Q8_0 hyper-connection projections for the verify read`. With that default,
+decode uses Q8_0 hyper-connections even in a patched pack. `"env": {"STRATA_HC_Q8": "0"}` in the run config
+turns it off, so decode reads the BF16 ones from the pack; the log line disappears.
+
+**Measured on Qwen4, 2026-12-05.** Same tokens, teacher-forced, on the patched pack:
+
+| | Original pack | Patched, `STRATA_HC_Q8=1` | Patched, `STRATA_HC_Q8=0` |
+|---|---|---|---|
+| top-1, 1K prompt + 15K | 88.15% | 88.17%, 88.23% | 88.24%, 88.16% |
+| top-1, 8K prompt + 8K | 91.08% | 90.88% | 90.91% |
+| decode, same session | | 230.6 tok/s | 216.1, 214.8 tok/s |
+
+Two identical runs differ by up to 12 tokens of 15K, as much as any variant differs from another: neither the
+patch nor `STRATA_HC_Q8=0` changes quality measurably, and `=0` decodes about 7% slower. The 7-item MMI probe
+cannot tell them apart (two runs of the unchanged entry scored 103 and 48). Keep the default.
 
 ## DeepSeek V4.1 Flash
 
@@ -198,7 +244,8 @@ need), change the tag in each entry, `model.yaml`, `qwen4.yaml` and `seed-run-co
 old image. The engines are inside the image: `strata update` in a container does not update them. The
 volumes keep the pack, preset and run config. A new engine can make an old tuning result less useful:
 start each entry once by hand with `-e TUNE=quick -e RETUNE=1`, then run `seed-run-config.sh` again if
-the run config was rewritten. See upstream `docs/DOCKER.md` for every setting.
+the run config was rewritten. If setup prepared a pack again, patch it (see "BF16 patch for Unsloth UD
+packs"). See upstream `docs/DOCKER.md` for every setting.
 
 ## Swift 1.5 Flash Next Heretic V2 IQ4_XS-plus
 
