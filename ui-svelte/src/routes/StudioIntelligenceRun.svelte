@@ -278,7 +278,7 @@ function suiteLabel(kind: string): string {
                 {#snippet control({ id })}<Input {id} type="number" min="1" class="h-8" bind:value={maxTokens} />{/snippet}
               </Field.Root>
             </div>
-            <label class="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" class="accent-primary" bind:checked={resume} />Reuse matching answers from all results</label>
+            <label class="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" class="accent-primary" checked={resume || retryFailed} disabled={retryFailed} onchange={(e) => (resume = e.currentTarget.checked)} />Reuse matching answers from all results</label>
             <label class="mt-2 flex items-center gap-2 text-sm"><input type="checkbox" class="accent-primary" bind:checked={retryFailed} />Retry failed items</label>
             {#if retryFailed}
               <label class="mt-2 ml-6 flex items-center gap-2 text-sm"><input type="checkbox" class="accent-primary" bind:checked={retryUnsupported} />Also retry unsupported items</label>
