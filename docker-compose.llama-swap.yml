@@ -33,6 +33,7 @@ services:
       - /mnt/c/Users/sross/.ollama/models/blobs:/mnt/c/Users/sross/.ollama/models/blobs
       - ./backends/:/backends/
       - ./config.yaml:/etc/llama-swap/config/config.yaml
+      - ./docker/build-llamacpp.sh:/usr/local/bin/build-llamacpp.sh
       - ./docker/build-llamacpp.sh:/etc/llama-swap/config/build-llamacpp.sh
       - ./scripts/pipe-wrap.py:/usr/local/bin/pipe-wrap.py
       # Host Docker access so models can run as sibling containers (vLLM/HyperQwen).

@@ -15,9 +15,9 @@ The existing Mantle Compose configuration still controls models, GPU access, and
 
 The companion image includes Python/Pillow, Node and the Jest harness, Go, Rust, C++, and the Docker CLI. Its base image is pinned by digest; apt packages and transitive npm versions are resolved during build. Dataset preparation happens only when requested, not during image build. Use the download buttons before external profiles; the suite is rebuilt after successful preparation and at container startup.
 
-The `iron-tensor` and `iron-tensor-v1` profiles are offered only when all of their required external tasks have been prepared. Built-in profiles remain available on a fresh installation.
+The `iron-tensor`, `iron-tensor-v2` and `iron-tensor-v1` profiles are offered only when all of their required external tasks have been prepared. Built-in profiles remain available on a fresh installation.
 
-`iron-tensor` is the default gate for 27B-and-up models: 45 items picked from measured results where those models disagree, about half code. `iron-tensor-v1` is the previous gate, kept so earlier scores stay comparable. The `candidates` profile holds 94 judge-free trap items (logic, agent discipline, translation, exact computation) that are not yet calibrated. After rebuilding the image with `docker compose build intelligence`, recreate the container with `docker compose up -d --force-recreate intelligence`.
+`iron-tensor` is the default gate for 27B-and-up models: 89 items in 13 categories, picked from five-model runs where those models disagree (code, tool and decision loops, logic, exact computation, constraint puzzles, long transcripts, orchestration plans, executed code, vision, translation). `iron-tensor-v2` is the 45-item gate it replaces and `iron-tensor-v1` the one before, both kept so earlier scores stay comparable. The `candidates` profile holds the judge-free trap and hard items that are not all in the gate. After rebuilding the image with `docker compose build intelligence`, recreate the container with `docker compose up -d --force-recreate intelligence`.
 
 ## Run Mantle outside Docker
 

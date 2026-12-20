@@ -96,7 +96,7 @@ git fetch --depth=1 origin "$branch"
 git checkout FETCH_HEAD
 
 cmake_flags=(
-  -DGGML_NATIVE=OFF
+  -DGGML_NATIVE=ON
   -DBUILD_SHARED_LIBS=OFF
   -DCMAKE_BUILD_TYPE=Release
   -DLLAMA_BUILD_TESTS=OFF
