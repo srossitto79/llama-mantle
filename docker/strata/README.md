@@ -60,14 +60,14 @@ KV in VRAM and use 23 GB of it. Each has its own volume (`strata-qwen4`, `strata
 and run config follow the context; they share the model folder. Suffixes `:off`, `:low`, `:medium`, `:high`
 and `:xhigh` choose reasoning effort; Strata itself maps `medium` to `high`, as Qwen4's template has no medium.
 
-**Image.** Upstream publishes no image for 0.2.25 or 0.2.26, and its image scripts never bundle the Qwen4
-engine. `build-image.sh` builds `strata:0.2.26-cuda13` locally from the release's signed engine packages
-(the main engine and `q4_lite`, fetched by `fetch-shape-engine.py` with upstream's own checks) and upstream's
-`tools/docker/build.sh`. It also patches an upstream Dockerfile bug in the checkout: the verify stage misses
-`lib_notices.py` and `elf_check.py`. Run it in WSL from the repo root; packages stay in `~/strata-pkgs`.
+**Image.** Upstream's published image is used when there is one (see Updating). For a release without one,
+`build-image.sh` builds `strata:<version>-cuda13` locally from the release's signed engine packages
+(the main engine plus `q4_lite`, `glimmer` and `nemochonk`, fetched by `fetch-shape-engine.py` with upstream's
+own checks) and upstream's `tools/docker/build.sh`. It builds the latest release unless given a tag; a local
+build replaces an image of the same name. Run it in WSL from the repo root; packages stay in `~/strata-pkgs`.
 
 ```bash
-bash docker/strata/build-image.sh v0.2.26
+bash docker/strata/build-image.sh
 ```
 
 **Model folder.** It is mounted read-write: setup writes `trunk40.gguf` (24 GB), `expert-profile-40x256.bin`
@@ -240,7 +240,7 @@ needs an image of 0.2.2x or newer.
 
 Every live entry (Flash-Next UD-Q4_K_XL, Qwen4, Muse Glimmer, NemoChonk) uses the same image,
 `strata:0.2.44-cuda13` (upstream's `ghcr.io/niko1221/strata:0.2.44-cuda13`, retagged); keep only that one and move all entries together. For a new release, build it
-with `build-image.sh <tag>` (or `docker pull` upstream's image once it bundles every engine the entries
+with `build-image.sh` (or `docker pull` upstream's image once it bundles every engine the entries
 need), change the tag in each entry, `model.yaml`, `qwen4.yaml` and `seed-run-config.sh`, then remove the
 old image. The engines are inside the image: `strata update` in a container does not update them. The
 volumes keep the pack, preset and run config. A new engine can make an old tuning result less useful:
