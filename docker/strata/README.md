@@ -1,7 +1,7 @@
 # Strata on demand
 
 Swift 1.5 Flash Next IQ3_S, 128K context, INT8 KV, CPU vision, GPU 0, from the
-image `strata:0.2.26-cuda13`, built locally by `build-image.sh` (see Qwen4-35B-A3B below).
+image `strata:0.2.44-cuda13` (see Updating below).
 llama-swap starts `strata-swift-iq3s` when selected and stops it on unload or idle expiry.
 Its OpenAI API stays on the Compose network; no host port is published.
 
@@ -130,7 +130,7 @@ Run it in WSL from the repo root, once per volume:
 ```bash
 patch_pack() {  # volume, model folder, pack name
   docker run --rm -v "$1":/data -v "$2":/models -v "$PWD/docker/strata:/tool:ro" --entrypoint bash \
-    strata:0.2.26-cuda13 -c "P='/opt/strata/terminal/python/bin/python3 -I /tool/bf16-patch.py \
+    strata:0.2.44-cuda13 -c "P='/opt/strata/terminal/python/bin/python3 -I /tool/bf16-patch.py \
       --pack /data/Strata-data/packs/$3'; \$P fetch && \$P patch --write"
 }
 Q4=/home/sross/gguf_models/unsloth_Qwen4-35B-A3B-GGUF-UD-Q4_K_XL
@@ -238,8 +238,8 @@ needs an image of 0.2.2x or newer.
 
 ## Updating
 
-Every live entry (Swift IQ3_S, Flash-Next UD-Q4_K_XL, Qwen4) uses the same image,
-`strata:0.2.26-cuda13`; keep only that one and move all entries together. For a new release, build it
+Every live entry (Flash-Next UD-Q4_K_XL, Qwen4, Muse Glimmer, NemoChonk) uses the same image,
+`strata:0.2.44-cuda13` (upstream's `ghcr.io/niko1221/strata:0.2.44-cuda13`, retagged); keep only that one and move all entries together. For a new release, build it
 with `build-image.sh <tag>` (or `docker pull` upstream's image once it bundles every engine the entries
 need), change the tag in each entry, `model.yaml`, `qwen4.yaml` and `seed-run-config.sh`, then remove the
 old image. The engines are inside the image: `strata update` in a container does not update them. The

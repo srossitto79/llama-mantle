@@ -12,7 +12,7 @@ qwen4-35b-a3b-ud-q4kxl-strata-station-128k:
     -e FAMILY=qwen4-35b-a3b -e MODEL=UD-Q4_K_XL -e MODEL_PATH=/models
     -e CONTEXT=131072 -e VISION=on -e GPU=0 -e PORT=8080
     -e API_KEY
-    strata:0.2.26-cuda13
+    strata:0.2.44-cuda13
   cmdStop: docker stop -t 120 strata-qwen4
   env:
     - "API_KEY=${env.STRATA_API_KEY}"
@@ -47,7 +47,7 @@ qwen4-35b-a3b-ud-q4kxl-strata-station-256k:
     -e FAMILY=qwen4-35b-a3b -e MODEL=UD-Q4_K_XL -e MODEL_PATH=/models
     -e CONTEXT=262144 -e VISION=on -e GPU=0 -e PORT=8080
     -e API_KEY
-    strata:0.2.26-cuda13
+    strata:0.2.44-cuda13
   cmdStop: docker stop -t 120 strata-qwen4-256k
   env:
     - "API_KEY=${env.STRATA_API_KEY}"

@@ -11,7 +11,7 @@ for volume in "${@:-strata-data}"; do
 echo "== $volume"
 docker run --rm -i -v "$volume":/data \
     --entrypoint /opt/strata/terminal/python/bin/python3 \
-    "${STRATA_IMAGE:-strata:0.2.26-cuda13}" - <<'PYEOF'
+    "${STRATA_IMAGE:-strata:0.2.44-cuda13}" - <<'PYEOF'
 import json
 import pathlib
 
