@@ -53,7 +53,7 @@ curl http://localhost:9292/running
 
 ## Qwen4-35B-A3B
 
-`qwen4.yaml` serves Unsloth's UD-Q4_K_XL (`unsloth/Qwen4-35B-A3B-GGUF`, revision 85a51187) on Strata 0.2.26's
+`qwen4.yaml` serves Unsloth's UD-Q4_K_XL (`unsloth/Qwen4-35B-A3B-GGUF`, revision e1bd2361 since 2026-12-30) on Strata 0.2.44's
 `strata-q4-lite` engine, INT8 KV, MTP and pictures, in two entries: 128K context (about 230 tok/s decode on
 the 3090) and 256K (about 205 tok/s at short context, 149 tok/s with 227K tokens in context). Both keep 32K of
 KV in VRAM and use 23 GB of it. Each has its own volume (`strata-qwen4`, `strata-qwen4-256k`), since the pack
@@ -90,7 +90,8 @@ The fetch is 1.7 GB. Do the first start by hand too (`docker run` with the entry
 `--rm`): preparing the trunk view and pack takes several minutes, longer than llama-swap waits. A second
 entry on the same folder reuses the trunk view and MTP runtime and is ready in about 80 s.
 
-Both volumes hold a patched pack: Unsloth's Q8_0 tensors replaced by the original BF16 (see "BF16 patch for
+The packs of revision e1bd2361 are **not** patched (see below). Until 2026-12-30, on revision 85a51187,
+both volumes held a patched pack: Unsloth's Q8_0 tensors replaced by the original BF16 (see "BF16 patch for
 Unsloth UD packs" below). Patch again after setup prepares the pack again.
 
 ## BF16 patch for Unsloth UD packs
@@ -102,7 +103,7 @@ byte the GGUF's Q8_0 values, so setup downloads no BF16 originals.
 
 | Pack | Tensors widened from Q8_0 | Patch |
 |---|---|---|
-| Qwen4-35B-A3B UD-Q4_K_XL (`strata-qwen4`, `strata-qwen4-256k`) | 302: `hc_*` and `output_hc_*` hyper-connections, `ssm_alpha`, `ssm_beta` | yes |
+| Qwen4-35B-A3B UD-Q4_K_XL (`strata-qwen4`, `strata-qwen4-256k`) | 302: `hc_*` and `output_hc_*` hyper-connections, `ssm_alpha`, `ssm_beta` | no since revision e1bd2361 |
 | Qwen3.8 Flash Next UD-Q4_K_XL (`strata-data`, pack `unsloth-ud-q4_k_xl`) | 195: `hc_*_down/up`, `output_hc_*`, `ple_value` | yes |
 | Swift 1.5 IQ3_S (`strata-data`, pack `swift-iq3_s`) | none: GSQ-RCO GGUFs carry them in BF16 | no |
 
@@ -117,6 +118,11 @@ Before writing, it checks every tensor:
 - the BF16 tensor is within Q8_0 rounding of the pack's copy (2% of its range).
 
 Unsloth's BF16 GGUF and Qwen's safetensors give the same patched Qwen4 pack (sha256 below).
+
+**Qwen4 revision e1bd2361 (2026-12-30).** `patch` refuses it: only 81 of the 302 tensors pass the scale proof,
+and 12 (`hc_*` of a few layers, blocks 8 and 11 among them) differ from the BF16 GGUF by up to 25% of their
+range. The quant no longer holds rounded copies of those originals, so writing them back would undo part of it.
+The pack is served as setup widens it.
 
 **When.** For every pack above that needs it (all patched since 2026-12-05), after every step that writes a
 new pack, with the entry stopped:
@@ -133,9 +139,6 @@ patch_pack() {  # volume, model folder, pack name
     strata:0.2.44-cuda13 -c "P='/opt/strata/terminal/python/bin/python3 -I /tool/bf16-patch.py \
       --pack /data/Strata-data/packs/$3'; \$P fetch && \$P patch --write"
 }
-Q4=/home/sross/gguf_models/unsloth_Qwen4-35B-A3B-GGUF-UD-Q4_K_XL
-patch_pack strata-qwen4 $Q4 qwen4-35b-a3b-ud-q4_k_xl
-patch_pack strata-qwen4-256k $Q4 qwen4-35b-a3b-ud-q4_k_xl
 patch_pack strata-data /home/sross/gguf_models/unsloth_Qwen3.8-Flash-Next-GGUF-UD-Q4_K_XL unsloth-ud-q4_k_xl
 ```
 
