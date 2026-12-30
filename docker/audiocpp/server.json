@@ -2,6 +2,7 @@
   "lazy_load": true,
   "max_loaded_models": 1,
   "models": [
+    { "id": "qwen3-tts", "family": "qwen3_tts", "path": "/models/Qwen3-TTS-12Hz-1.7B-CustomVoice-GGUF/qwen3-tts-12hz-1.7b-customvoice-q8_0.gguf", "task": "tts", "mode": "offline" },
     {
       "id": "kokoro",
       "family": "kokoro_tts",
